@@ -113,26 +113,24 @@ const DAYS=['Mon','Tue','Wed','Thu','Fri'];
 const seed=[
 {id:'c1',subject:'HPRF',course:'1101',section:'A01',classNo:'26036',day:'Wed',start:'10:00',end:'11:50',room:'E117',credits:3,color:'hprf',online:true},
 {id:'c2',subject:'MELA',course:'1106',section:'X01',classNo:'21532',day:'Thu',start:'08:00',end:'09:50',room:'F108',credits:0,color:'mela'},
-{id:'c3',subject:'MELA',course:'1106',section:'A01',classNo:'21531',day:'Tue',start:'13:00',end:'14:50',room:'E102',credits:3,color:'mela'},
+{id:'c3',subject:'MELA',course:'1106',section:'A01',classNo:'21531',day:'Fri',start:'08:00',end:'09:50',room:'E115',credits:3,color:'mela'},
 {id:'c4',subject:'MELA',course:'1106',section:'A01',classNo:'21531',day:'Thu',start:'15:00',end:'15:50',room:'E102',credits:3,color:'mela'},
-{id:'c5',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Mon',start:'09:00',end:'10:50',room:'CAT126',credits:0,color:'mela2'},
-{id:'c6',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Tue',start:'08:00',end:'08:50',room:'G211',credits:0,color:'mela2'},
-{id:'c7',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Tue',start:'08:00',end:'08:50',room:'F108',credits:0,color:'mela2'},
+{id:'c5',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Mon',start:'09:00',end:'10:50',room:'CAT262 / CAT126',credits:0,color:'mela2'},
+{id:'c6',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Tue',start:'08:00',end:'08:50',room:'G211 / F108',credits:0,color:'mela2'},
 {id:'c8',subject:'MELA',course:'1108',section:'A01',classNo:'21537',day:'Wed',start:'08:00',end:'08:50',room:'E115',credits:3,color:'mela2'},
 {id:'c9',subject:'MELA',course:'1108',section:'A01',classNo:'21537',day:'Thu',start:'14:00',end:'14:50',room:'E120',credits:3,color:'mela2'},
 {id:'c10',subject:'MELT',course:'1107',section:'X01',classNo:'21511',day:'Fri',start:'13:00',end:'14:50',room:'F106',credits:0,color:'melt'},
 {id:'c11',subject:'MELT',course:'1107',section:'A01',classNo:'21510',day:'Wed',start:'09:00',end:'09:50',room:'E115',credits:3,color:'melt'},
 {id:'c12',subject:'MELT',course:'1107',section:'A01',classNo:'21510',day:'Tue',start:'09:00',end:'09:50',room:'E120',credits:3,color:'melt'},
 {id:'c13',subject:'MELT',course:'1107',section:'A01',classNo:'21510',day:'Mon',start:'14:00',end:'14:50',room:'E202',credits:3,color:'melt'},
-{id:'c14',subject:'PHAE',course:'1104',section:'A01',classNo:'21541',day:'Fri',start:'09:00',end:'09:50',room:'E115',credits:3,color:'phae',online:true},
 {id:'c15',subject:'PHAE',course:'1104',section:'A01',classNo:'21541',day:'Thu',start:'13:00',end:'13:50',room:'E117',credits:3,color:'phae'},
-{id:'c16',subject:'PHAE',course:'1104',section:'A01',classNo:'21541',day:'Tue',start:'15:00',end:'15:50',room:'Room not listed',credits:3,color:'phae'},
+{id:'c16',subject:'PHAE',course:'1104',section:'A01',classNo:'21541',day:'Tue',start:'13:00',end:'14:50',room:'E102',credits:3,color:'phae',online:true},
 {id:'c17',subject:'PHAE',course:'1104',section:'X01',classNo:'21542',day:'Fri',start:'10:00',end:'11:50',room:'G211',credits:0,color:'phae'},
-{id:'c18',subject:'SPAH',course:'1102',section:'A01',classNo:'21544',day:'Fri',start:'08:00',end:'08:50',room:'E102',credits:3,color:'spah'},
+{id:'c18',subject:'SPAH',course:'1102',section:'A01',classNo:'21544',day:'Fri',start:'15:00',end:'15:50',room:'E102',credits:3,color:'spah'},
 {id:'c19',subject:'SPAH',course:'1102',section:'A01',classNo:'21544',day:'Tue',start:'10:00',end:'11:50',room:'E120',credits:3,color:'spah'},
 {id:'c20',subject:'SPAH',course:'1102',section:'A01',classNo:'21544',day:'Mon',start:'15:00',end:'15:50',room:'E115',credits:3,color:'spah'},
 {id:'c21',subject:'SPAH',course:'1102',section:'X01',classNo:'21545',day:'Thu',start:'10:00',end:'11:50',room:'F107',credits:0,color:'spah'}
-];
+];;
 let classes=JSON.parse(localStorage.getItem('myTimetableData')||'null')||seed;
 let supabase=null, currentUser=null, editingId=null, dragId=null, saveTimer=null, customColors={};
 const $=id=>document.getElementById(id);
