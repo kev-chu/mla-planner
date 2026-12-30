@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--bg:#09111d;--panel:#111c2b;--panel2:#172438;--line:#2a3a50;--text:#e8eef8;--muted:#9aabc1;--accent:#7eb3ff;--danger:#ff8181}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#1b2b41;color:var(--text)}button:hover{filter:brightness(1.14)}button.primary{background:#245a94;border-color:#3978b9}button.danger{background:#49252e;border-color:#783b48;color:#ffdce1}button:disabled{opacity:.45;cursor:not-allowed}
-.app{max-width:1500px;margin:auto;padding:24px}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}.title h1{font-size:26px;margin:0 0 4px;letter-spacing:-.04em}.title p{margin:0;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.app{max-width:1500px;margin:auto;padding:24px}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}.title h1{font-size:26px;margin:0 0 4px;letter-spacing:-.04em}.title p{margin:0;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.week-picker{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.week-picker select{background:#0c1726;border:1px solid #34465e;color:var(--text);padding:9px;border-radius:8px}
 .statusbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:16px;color:var(--muted);font-size:12px}.statusleft{display:flex;gap:9px;align-items:center}.dot{width:8px;height:8px;border-radius:50%;background:#e5b45f}.dot.ok{background:#4ac59b}.dot.bad{background:#ff7777}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 14px}.legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:#bdc9d9}.swatch{width:10px;height:10px;border-radius:3px}
 .calendar-wrap{
@@ -31,6 +31,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   <header class="top">
     <div class="title"><h1>Weekly Class Schedule</h1><p>Monday–Friday · 8:00 a.m.–5:00 p.m. · Click a class to edit, or drag it to move it</p></div>
     <div class="actions">
+      <label class="week-picker">Show week <select id="weekSelect" aria-label="Select schedule week"></select></label>
       <button class="primary" id="addBtn">＋ Add class</button>
       <button id="cloudBtn">☁ Cloud setup</button>
       <button id="exportBtn">Export backup</button>
@@ -115,8 +116,9 @@ const seed=[
 {id:'c2',subject:'MELA',course:'1106',section:'X01',classNo:'21532',day:'Thu',start:'08:00',end:'09:50',room:'F108',credits:0,color:'mela'},
 {id:'c3',subject:'MELA',course:'1106',section:'A01',classNo:'21531',day:'Fri',start:'08:00',end:'09:50',room:'E115',credits:3,color:'mela'},
 {id:'c4',subject:'MELA',course:'1106',section:'A01',classNo:'21531',day:'Thu',start:'15:00',end:'15:50',room:'E102',credits:3,color:'mela'},
-{id:'c5',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Mon',start:'09:00',end:'10:50',room:'CAT262 / CAT126',credits:0,color:'mela2'},
-{id:'c6',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Tue',start:'08:00',end:'08:50',room:'G211 / F108',credits:0,color:'mela2'},
+{id:'c22',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Tue',start:'08:00',end:'08:50',room:'F108',credits:0,color:'mela2',weeks:[4,5,6]},
+{id:'c23',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Mon',start:'09:00',end:'10:50',room:'CAT126',credits:0,color:'mela2',weeks:[10,12]},
+{id:'c24',subject:'MELA',course:'1108',section:'X01',classNo:'21538',day:'Tue',start:'08:00',end:'08:50',room:'G211',credits:0,color:'mela2',weeks:[14,15]},
 {id:'c8',subject:'MELA',course:'1108',section:'A01',classNo:'21537',day:'Wed',start:'08:00',end:'08:50',room:'E115',credits:3,color:'mela2'},
 {id:'c9',subject:'MELA',course:'1108',section:'A01',classNo:'21537',day:'Thu',start:'14:00',end:'14:50',room:'E120',credits:3,color:'mela2'},
 {id:'c10',subject:'MELT',course:'1107',section:'X01',classNo:'21511',day:'Fri',start:'13:00',end:'14:50',room:'F106',credits:0,color:'melt'},
@@ -134,6 +136,13 @@ const seed=[
 let classes=JSON.parse(localStorage.getItem('myTimetableData')||'null')||seed;
 let supabase=null, currentUser=null, editingId=null, dragId=null, saveTimer=null, customColors={};
 const $=id=>document.getElementById(id);
+const TERM_WEEK_ONE=new Date(2027,0,4);
+const currentWeek=Math.max(1,Math.min(16,Math.floor((new Date().setHours(0,0,0,0)-TERM_WEEK_ONE.getTime())/604800000)+1));
+let selectedWeek=currentWeek;
+const weekSelect=$('weekSelect');
+for(let w=1;w<=16;w++){const opt=document.createElement('option');opt.value=String(w);opt.textContent='Week '+w;weekSelect.append(opt);}
+weekSelect.value=String(selectedWeek);
+weekSelect.addEventListener('change',()=>{selectedWeek=Number(weekSelect.value);render();});
 const setStatus=(msg,type='pending')=>{$('saveStatus').textContent=msg;$('statusDot').className='dot '+(type==='ok'?'ok':type==='bad'?'bad':'');};
 const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m-480;};
 const fmt=t=>{let [h,m]=t.split(':').map(Number);let ap=h>=12?'p.m.':'a.m.';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`;};
@@ -145,7 +154,7 @@ function render(){
   classes.forEach(c=>{let k=c.subject+' '+c.course;if(!seen.has(k))seen.set(k,c);});
   for(const [name,c] of seen){let span=document.createElement('span');let sw=document.createElement('i');sw.className='swatch';sw.style.background=c.customColor||({hprf:'#45c6a5',mela:'#75a9ff',mela2:'#ff8b7e',melt:'#f3bd64',phae:'#e99aab',spah:'#aaa1ff'}[c.color]||'#75a9ff');span.append(sw,document.createTextNode(name));legend.append(span);}
   document.querySelectorAll('.day').forEach(dayEl=>{
-    dayEl.innerHTML='';const day=dayEl.dataset.day;const arr=classes.filter(c=>c.day===day).sort((a,b)=>a.start.localeCompare(b.start));
+    dayEl.innerHTML='';const day=dayEl.dataset.day;const arr=classes.filter(c=>c.day===day&&(!Array.isArray(c.weeks)||c.weeks.includes(selectedWeek))).sort((a,b)=>a.start.localeCompare(b.start));
     // Assign columns for overlapping meetings.
     const lanes=[];
     arr.forEach(c=>{let s=mins(c.start),e=mins(c.end),lane=lanes.findIndex(last=>last<=s);if(lane<0)lane=lanes.length;lanes[lane]=e;c._lane=lane;});
@@ -171,7 +180,7 @@ document.querySelectorAll('.day').forEach(dayEl=>{
 function toTime(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function openEditor(id){editingId=id||null;const c=classes.find(x=>x.id===id)||{subject:'',course:'',section:'',classNo:'',day:'Mon',room:'',start:'09:00',end:'10:00',credits:0,color:'mela',online:false};$('editTitle').textContent=id?'Edit class':'Add class';const f=$('classForm');for(const k of ['subject','course','section','classNo','day','room','start','end','credits','color'])f.elements[k].value=c[k]??'';f.elements.online.checked=!!c.online;f.elements.customColor.value=c.customColor||'#75a9ff';$('customColorWrap').style.display=c.color==='custom'?'flex':'none';$('deleteBtn').style.display=id?'inline-block':'none';$('editBack').classList.add('open');}
 $('classForm').elements.color.addEventListener('change',e=>$('customColorWrap').style.display=e.target.value==='custom'?'flex':'none');
-$('classForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;let obj={id:editingId||('c'+Date.now()),subject:f.elements.subject.value.trim().toUpperCase(),course:f.elements.course.value.trim(),section:f.elements.section.value.trim(),classNo:f.elements.classNo.value.trim(),day:f.elements.day.value,room:f.elements.room.value.trim(),start:f.elements.start.value,end:f.elements.end.value,credits:Number(f.elements.credits.value||0),color:f.elements.color.value,online:f.elements.online.checked};if(obj.color==='custom')obj.customColor=f.elements.customColor.value;if(obj.end<=obj.start){alert('End time must be later than start time.');return;}if(obj.start<'08:00'||obj.end>'17:00'){alert('Class times must fit within the 8:00 a.m.–5:00 p.m. timetable.');return;}if(editingId)classes=classes.map(c=>c.id===editingId?obj:c);else classes.push(obj);$('editBack').classList.remove('open');render();scheduleSave();});
+$('classForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;const prior=classes.find(c=>c.id===editingId);let obj={...(prior&&Array.isArray(prior.weeks)?{weeks:prior.weeks}:{}),id:editingId||('c'+Date.now()),subject:f.elements.subject.value.trim().toUpperCase(),course:f.elements.course.value.trim(),section:f.elements.section.value.trim(),classNo:f.elements.classNo.value.trim(),day:f.elements.day.value,room:f.elements.room.value.trim(),start:f.elements.start.value,end:f.elements.end.value,credits:Number(f.elements.credits.value||0),color:f.elements.color.value,online:f.elements.online.checked};if(obj.color==='custom')obj.customColor=f.elements.customColor.value;if(obj.end<=obj.start){alert('End time must be later than start time.');return;}if(obj.start<'08:00'||obj.end>'17:00'){alert('Class times must fit within the 8:00 a.m.–5:00 p.m. timetable.');return;}if(editingId)classes=classes.map(c=>c.id===editingId?obj:c);else classes.push(obj);$('editBack').classList.remove('open');render();scheduleSave();});
 $('deleteBtn').onclick=()=>{if(!editingId)return;if(confirm('Delete this class meeting?')){classes=classes.filter(c=>c.id!==editingId);$('editBack').classList.remove('open');render();scheduleSave();}};
 $('cancelEdit').onclick=()=>$('editBack').classList.remove('open');$('addBtn').onclick=()=>openEditor(null);
 $('exportBtn').onclick=()=>{const a=document.createElement('a'),blob=new Blob([JSON.stringify(classes,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='my-class-timetable-backup.json';a.click();URL.revokeObjectURL(a.href);};
